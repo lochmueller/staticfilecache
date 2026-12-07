@@ -79,15 +79,29 @@ final class HtaccessGeneratorTest extends AbstractGeneratorTest
         self::assertSame('StaticFileCache - via htaccess', $this->assignedVariables['headers']['X-SFC-State']);
     }
 
-    public function testGenerateExtractContentType(): void
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function contentTypeDataProvider(): array
+    {
+        return [
+            'with charset' => ['application/json; charset=utf-8', 'application/json'],
+            'vendor tree with structured syntax suffix' => ['application/vnd.api+json; charset=UTF-8', 'application/vnd.api+json'],
+            'structured syntax suffix' => ['image/svg+xml', 'image/svg+xml'],
+            'digits in subtype' => ['audio/mp4', 'audio/mp4'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('contentTypeDataProvider')]
+    public function testGenerateExtractContentType(string $header, string $expected): void
     {
         $this->setExtensionConfiguration();
-        $response = $this->getResponse('{}', ['Content-Type' => 'application/json; charset=utf-8']);
+        $response = $this->getResponse('{}', ['Content-Type' => $header]);
 
         $generator = new HtaccessGenerator($this->getEventDispatcher(), $this->getViewFactory());
         $generator->generate($this->getCreateEvent($this->createTemporaryDirectory() . 'index.html', $response));
 
-        self::assertSame('application/json', $this->assignedVariables['contentType']);
+        self::assertSame($expected, $this->assignedVariables['contentType']);
     }
 
     /**
