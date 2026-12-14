@@ -1,14 +1,19 @@
 {escaping off}
+<f:comment><!--
+	Security: All dynamic values (requestUri, headers, body) are already PHP string literals
+	(exported via var_export() in the PhpGenerator). Never wrap them in quotes and never place
+	them outside the PHP block, otherwise code can be injected into the cache file.
+--></f:comment>
 <?php
 <f:spaceless>
 <f:if condition="{sendCacheControlHeaderRedirectAfterCacheTimeout}">
 /* expires on <f:format.date format="YmdHis">@{expires}</f:format.date> */
 if (time() > {expires}) {
 	unlink(__FILE__);
-	header('Location: {requestUri}');
+	header('Location: ' . {requestUri});
 }
 </f:if>
-<f:if condition="{headers}"><f:for each="{headers}" as="value" key="header">header('{header}:{value}');
+<f:if condition="{headers}"><f:for each="{headers}" as="header">header({header});
 </f:for></f:if>
 </f:spaceless>
-?>{body}
+echo {body};
