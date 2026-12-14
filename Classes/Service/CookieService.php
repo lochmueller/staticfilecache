@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace SFC\Staticfilecache\Service;
 
+use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
 use Psr\Log\LoggerAwareTrait;
+use Symfony\Component\HttpFoundation\Cookie;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
@@ -25,27 +27,49 @@ class CookieService implements LoggerAwareInterface
     public function __construct(private DateTimeService $dateTimeService) {}
 
     /**
-     * Set the Cookie.
+     * Add the cookie to the response.
+     *
+     * The cookie is a header of the PSR-7 response, because TYPO3 sends the first Set-Cookie header of a
+     * response with header(..., replace: true), which drops a cookie set by setcookie() beforehand.
      */
-    public function setCookie(int $lifetime): void
+    public function setCookie(ResponseInterface $response, int $lifetime): ResponseInterface
     {
         if ($lifetime !== self::SESSION_LIFETIME) {
             $lifetime += $this->dateTimeService->getCurrentTime();
         }
-        setcookie(self::FE_COOKIE_NAME, 'typo_user_logged_in', $lifetime, '/', $this->getCookieDomain(), GeneralUtility::getIndpEnv('TYPO3_SSL'), true);
+
+        return $this->addCookie($response, 'typo_user_logged_in', $lifetime);
     }
 
     /**
-     * Unset the Cookie.
+     * Add the removal of the cookie to the response.
      */
-    public function unsetCookie(): void
+    public function unsetCookie(ResponseInterface $response): ResponseInterface
     {
-        $this->setCookie(-3600);
+        return $this->addCookie($response, '', $this->dateTimeService->getCurrentTime() - 3600);
     }
 
     public function hasCookie(): bool
     {
         return isset($_COOKIE[self::FE_COOKIE_NAME]);
+    }
+
+    protected function addCookie(ResponseInterface $response, string $value, int $expire): ResponseInterface
+    {
+        $domain = $this->getCookieDomain();
+        $cookie = Cookie::create(
+            self::FE_COOKIE_NAME,
+            $value,
+            $expire,
+            '/',
+            '' !== $domain ? $domain : null,
+            (bool) GeneralUtility::getIndpEnv('TYPO3_SSL'),
+            true,
+            false,
+            Cookie::SAMESITE_LAX,
+        );
+
+        return $response->withAddedHeader('Set-Cookie', (string) $cookie);
     }
 
     /**

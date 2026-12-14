@@ -30,15 +30,15 @@ class FrontendUserMiddleware implements MiddlewareInterface
             if ($lifetime === CookieService::SESSION_LIFETIME) {
                 // only set session cookie once:
                 if (!$this->cookieService->hasCookie()) {
-                    $this->cookieService->setCookie(CookieService::SESSION_LIFETIME);
+                    $response = $this->cookieService->setCookie($response, CookieService::SESSION_LIFETIME);
                 }
             } else {
                 // update lifetime cookie now:
-                $this->cookieService->setCookie($lifetime);
+                $response = $this->cookieService->setCookie($response, $lifetime);
             }
         } elseif ($this->cookieService->hasCookie()) {
             // remove cookie:
-            $this->cookieService->unsetCookie();
+            $response = $this->cookieService->unsetCookie($response);
         }
 
         return $response;

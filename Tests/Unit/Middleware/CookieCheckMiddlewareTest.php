@@ -6,6 +6,7 @@ namespace SFC\Staticfilecache\Tests\Unit\Middleware;
 
 use SFC\Staticfilecache\Middleware\CookieCheckMiddleware;
 use SFC\Staticfilecache\Service\CookieService;
+use SFC\Staticfilecache\Service\DateTimeService;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\UserAspect;
@@ -47,7 +48,7 @@ final class CookieCheckMiddlewareTest extends AbstractMiddlewareTest
 
         $cookieService = $this->createMock(CookieService::class);
         $cookieService->method('hasCookie')->willReturn($hasCookie);
-        $cookieService->expects($expectUnset ? self::once() : self::never())->method('unsetCookie');
+        $cookieService->expects($expectUnset ? self::once() : self::never())->method('unsetCookie')->willReturnArgument(0);
 
         $response = new HtmlResponse('content');
         $handler = $this->getHandler($response);
@@ -57,6 +58,20 @@ final class CookieCheckMiddlewareTest extends AbstractMiddlewareTest
 
         self::assertSame($response, $result);
         self::assertSame($request, $handler->handledRequest);
+    }
+
+    public function testResponseCarriesCookieRemovalWithoutValidSession(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['SYS']['cookieDomain'] = '';
+        $GLOBALS['TYPO3_CONF_VARS']['FE']['cookieDomain'] = '';
+        $_COOKIE[CookieService::FE_COOKIE_NAME] = 'typo_user_logged_in';
+        $middleware = new CookieCheckMiddleware(new Context(), new CookieService(new DateTimeService()), $this->getEventDispatcher());
+
+        $result = $middleware->process(new ServerRequest('https://example.com/'), $this->getHandler(new HtmlResponse('content')));
+
+        self::assertCount(1, $result->getHeader('Set-Cookie'));
+        self::assertStringStartsWith(CookieService::FE_COOKIE_NAME . '=deleted;', $result->getHeaderLine('Set-Cookie'));
+        self::assertStringContainsString('Max-Age=0', $result->getHeaderLine('Set-Cookie'));
     }
 
     /**
