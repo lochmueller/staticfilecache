@@ -109,7 +109,7 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
      *
      * @api
      */
-    public function get(string $entryIdentifier): mixed
+    public function get($entryIdentifier): mixed
     {
         if (!$this->has($entryIdentifier)) {
             return false;
@@ -123,7 +123,7 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
      *
      * @api
      */
-    public function has(string $entryIdentifier): bool
+    public function has($entryIdentifier): bool
     {
         $folder = GeneralUtility::getFileAbsFileName(self::RELATIVE_STORAGE_FOLDER);
         $fileName = $this->getFileName($entryIdentifier);
@@ -148,7 +148,7 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
      *
      * @api
      */
-    public function remove(string $entryIdentifier): bool
+    public function remove($entryIdentifier): bool
     {
         $folder = GeneralUtility::getFileAbsFileName(self::RELATIVE_STORAGE_FOLDER);
         $fileName = $this->getFileName($entryIdentifier);
@@ -228,7 +228,7 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
      *
      * @api
      */
-    public function findIdentifiersByTag(string $tag): array
+    public function findIdentifiersByTag($tag): array
     {
         $tagsFiles = glob(GeneralUtility::getFileAbsFileName(self::RELATIVE_STORAGE_FOLDER) . '*/*/*' . self::FILE_EXTENSION_TAG);
         $identifiers = [];
