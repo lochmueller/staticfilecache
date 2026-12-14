@@ -26,15 +26,19 @@ class PhpGenerator extends HtaccessGenerator
         if ($configuration->isBool('debugHeaders')) {
             $headers['X-SFC-State'] = 'StaticFileCache - via PhpGenerator';
         }
-        $headers = array_map(fn($item) => str_replace("'", "\'", $item), $headers);
-        $requestUri = GeneralUtility::getIndpEnv('REQUEST_URI');
+        // Security: every dynamic value is passed as PHP string literal (var_export) to the template,
+        // so request data, header values and page content can never break out of the PHP context.
+        $headerLines = [];
+        foreach ($headers as $name => $value) {
+            $headerLines[] = var_export($name . ':' . $value, true);
+        }
 
         $variables = [
             'expires' => (new DateTimeService())->getCurrentTime() + $lifetime,
             'sendCacheControlHeaderRedirectAfterCacheTimeout' => $configuration->isBool('sendCacheControlHeaderRedirectAfterCacheTimeout'),
-            'headers' => $headers,
-            'requestUri' => $requestUri,
-            'body' => $this->getContent($generatorCreateEvent),
+            'headers' => $headerLines,
+            'requestUri' => var_export($this->getRequestUri(), true),
+            'body' => var_export($this->getContent($generatorCreateEvent), true),
         ];
 
         $this->renderTemplateToFile($this->getTemplateName(), $variables, $generatorCreateEvent->getFileName() . '.php');
@@ -43,6 +47,17 @@ class PhpGenerator extends HtaccessGenerator
     public function remove(GeneratorRemove $generatorRemoveEvent): void
     {
         $this->removeFile($generatorRemoveEvent->getFileName() . '.php');
+    }
+
+    /**
+     * Get the request URI without fragment (TYPO3 ignores the fragment, so it is not part of the cache entry).
+     */
+    protected function getRequestUri(): string
+    {
+        $requestUri = (string) GeneralUtility::getIndpEnv('REQUEST_URI');
+        $fragmentPosition = strpos($requestUri, '#');
+
+        return false === $fragmentPosition ? $requestUri : substr($requestUri, 0, $fragmentPosition);
     }
 
     /**
