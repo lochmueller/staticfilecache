@@ -48,9 +48,11 @@ abstract class StaticDatabaseBackend extends Typo3DatabaseBackend implements Log
     }
 
     /**
-     * Change the template to allow longer identifiers.
+     * Change the template to allow longer idenitifiers.
+     *
+     * @return string
      */
-    public function getTableDefinitions(): string
+    public function getTableDefinitions()
     {
         $large = $this->configuration->isBool('largeIdentifierInCacheTable') ? 'Large' : '';
 

@@ -17,12 +17,11 @@ class UriFrontend extends VariableFrontend
     /**
      * Check if the identifier is a valid URI incl. host and path.
      *
-     * Note: The parameter is intentionally untyped to stay compatible with TYPO3 v13
-     * (AbstractFrontend::isValidEntryIdentifier($identifier)) and v14 (string $identifier).
-     *
      * @param string $identifier
+     *
+     * @return bool
      */
-    public function isValidEntryIdentifier($identifier): bool
+    public function isValidEntryIdentifier($identifier)
     {
         if (!\is_string($identifier)) {
             return false;

@@ -105,7 +105,7 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
      *
      * @api
      */
-    public function get($entryIdentifier): mixed
+    public function get($entryIdentifier)
     {
         if (!$this->has($entryIdentifier)) {
             return false;
@@ -117,9 +117,13 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
     /**
      * Checks if a cache entry with the specified identifier exists.
      *
+     * @param string $entryIdentifier An identifier specifying the cache entry
+     *
+     * @return bool TRUE if such an entry exists, FALSE if not
+     *
      * @api
      */
-    public function has($entryIdentifier): bool
+    public function has($entryIdentifier)
     {
         $folder = GeneralUtility::getFileAbsFileName(self::RELATIVE_STORAGE_FOLDER);
         $fileName = $this->getFileName($entryIdentifier);
@@ -144,7 +148,7 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
      *
      * @api
      */
-    public function remove($entryIdentifier): bool
+    public function remove($entryIdentifier)
     {
         $folder = GeneralUtility::getFileAbsFileName(self::RELATIVE_STORAGE_FOLDER);
         $fileName = $this->getFileName($entryIdentifier);
@@ -224,7 +228,7 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
      *
      * @api
      */
-    public function findIdentifiersByTag($tag): array
+    public function findIdentifiersByTag($tag)
     {
         $tagsFiles = glob(GeneralUtility::getFileAbsFileName(self::RELATIVE_STORAGE_FOLDER) . '*/*/*' . self::FILE_EXTENSION_TAG);
         $identifiers = [];
@@ -271,10 +275,5 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
         $remoteStructure = implode('/', str_split($hash));
 
         return $remoteStructure . '/' . $baseName;
-    }
-
-    public function flushByTags(array $tags): void
-    {
-        // @todo check
     }
 }
