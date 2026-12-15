@@ -8,8 +8,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use SFC\Staticfilecache\Event\CacheRuleEvent;
 use SFC\Staticfilecache\Event\ForceStaticFileCacheEvent;
-use TYPO3\CMS\Core\TypoScript\FrontendTypoScript;
-use TYPO3\CMS\Frontend\Page\PageInformation;
+use TYPO3\CMS\Frontend\Controller\TypoScriptFrontendController;
 
 /**
  * Force the cache for special pages.
@@ -20,22 +19,18 @@ class ForceStaticCacheListener
 
     public function __invoke(CacheRuleEvent $event): void
     {
-        if ($event->isSkipProcessing() && $this->isForceCacheUri($event->getRequest())) {
+        if ($event->isSkipProcessing() && $this->isForceCacheUri($GLOBALS['TSFE'] ?? null, $event->getRequest())) {
             $event->setSkipProcessing(false);
             $event->truncateExplanations();
 
-            $frontendTypoScript = $event->getRequest()->getAttribute('frontend.typoscript');
-            if ($frontendTypoScript instanceof FrontendTypoScript) {
-                $configArray = $frontendTypoScript->getConfigArray();
-                if (!\is_array($configArray['INTincScript'])) {
+            if ($GLOBALS['TSFE'] instanceof TypoScriptFrontendController) {
+                if (!\is_array($GLOBALS['TSFE']->config['INTincScript'])) {
                     // Avoid exceptions in recursivelyReplaceIntPlaceholdersInContent
-                    $configArray['INTincScript'] = [];
-                    $frontendTypoScript->setConfigArray($configArray);
+                    $GLOBALS['TSFE']->config['INTincScript'] = [];
                 }
 
-                // @todo
                 // render the plugins in the output
-                // v14??? $GLOBALS['TSFE']->INTincScript($event->getRequest());
+                $GLOBALS['TSFE']->INTincScript($event->getRequest());
             }
         }
     }
@@ -43,15 +38,14 @@ class ForceStaticCacheListener
     /**
      * Is force cache URI?
      */
-    protected function isForceCacheUri(ServerRequestInterface $request): bool
+    protected function isForceCacheUri(?TypoScriptFrontendController $frontendController, ServerRequestInterface $request): bool
     {
-        $pageInformation = $request->getAttribute('frontend.page.information');
-        if (!$pageInformation instanceof PageInformation) {
+        if (!\is_object($frontendController)) {
             return false;
         }
 
-        $forceStatic = (bool) ($pageInformation->getPageRecord()['tx_staticfilecache_cache_force'] ?? false);
-        $event = new ForceStaticFileCacheEvent($forceStatic, $request);
+        $forceStatic = (bool) ($frontendController->page['tx_staticfilecache_cache_force'] ?? false);
+        $event = new ForceStaticFileCacheEvent($forceStatic, $frontendController, $request);
         $this->eventDispatcher->dispatch($event);
 
         return $event->isForceStatic();

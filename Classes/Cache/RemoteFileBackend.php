@@ -275,8 +275,6 @@ class RemoteFileBackend extends AbstractBackend implements TaggableBackendInterf
 
     public function flushByTags(array $tags): void
     {
-        foreach ($tags as $tag) {
-            $this->flushByTag($tag);
-        }
+        // @todo check
     }
 }
