@@ -52,7 +52,7 @@ class UriFrontend extends VariableFrontend
         if (!$this->isValidTag($tag)) {
             throw new \InvalidArgumentException('"' . $tag . '" is not a valid tag for a cache entry.', 1233058312);
         }
-        $this->backend instanceof TaggableBackendInterface or throw new \InvalidArgumentException('Backend is not taggable', 12389123);
+        assert($this->backend instanceof TaggableBackendInterface);
         $entries = [];
         $identifiers = $this->backend->findIdentifiersByTag($tag);
         foreach ($identifiers as $identifier) {
