@@ -4,7 +4,7 @@
 $EM_CONF[$_EXTKEY] = [
     'title' => 'StaticFileCache',
     'description' => 'Transparent static file cache solution using mod_rewrite and mod_expires. Increase performance for static pages by a factor of 230!!',
-    'version' => '15.2.7',
+    'version' => '15.2.8',
     'category' => 'fe',
     'constraints' => [
         'depends' => [
