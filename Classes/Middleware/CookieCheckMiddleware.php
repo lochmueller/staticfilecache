@@ -25,11 +25,14 @@ class CookieCheckMiddleware implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if ($this->cookieService->hasCookie() && !$this->context->getAspect('frontend.user')->isLoggedIn() && !$this->context->getAspect('backend.user')->isLoggedIn()) {
+        $removeCookie = $this->cookieService->hasCookie() && !$this->context->getAspect('frontend.user')->isLoggedIn() && !$this->context->getAspect('backend.user')->isLoggedIn();
+
+        $response = $handler->handle($request);
+        if ($removeCookie) {
             // Remove staticfilecache cookie when no backend or frontend user is logged in
-            $this->cookieService->unsetCookie();
+            $response = $this->cookieService->unsetCookie($response);
         }
 
-        return $handler->handle($request);
+        return $response;
     }
 }
