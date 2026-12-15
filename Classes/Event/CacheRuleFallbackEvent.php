@@ -9,7 +9,7 @@ use Psr\Http\Message\ServerRequestInterface;
 final class CacheRuleFallbackEvent implements CacheRuleEventInterface
 {
     public function __construct(
-        private readonly ServerRequestInterface $request,
+        readonly private ServerRequestInterface $request,
         private array $explanation,
         private bool $skipProcessing
     ) {}

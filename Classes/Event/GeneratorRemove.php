@@ -7,8 +7,8 @@ namespace SFC\Staticfilecache\Event;
 final class GeneratorRemove
 {
     public function __construct(
-        protected readonly string            $entryIdentifier,
-        protected readonly string            $fileName,
+        readonly protected string            $entryIdentifier,
+        readonly protected string            $fileName,
     ) {}
 
     public function getEntryIdentifier(): string

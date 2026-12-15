@@ -11,7 +11,7 @@ final class PreGenerateEvent
 {
     public function __construct(
         private string $uri,
-        private readonly ServerRequestInterface $request,
+        readonly private ServerRequestInterface $request,
         private ResponseInterface $response
     ) {}
 
