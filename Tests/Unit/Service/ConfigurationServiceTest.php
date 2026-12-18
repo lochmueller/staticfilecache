@@ -92,6 +92,32 @@ final class ConfigurationServiceTest extends AbstractTest
         ], $result);
     }
 
+    public function testLimitHeaderValuesCutAfterLastCompleteListItem(): void
+    {
+        $configurationService = $this->setExtensionConfiguration(['maxHeaderSize' => '50', 'headerSizeBuffer' => '2']);
+
+        $result = $configurationService->limitHeaderValues([
+            'X-SFC-Tags' => 'pageId_1, tt_content_2, sys_file_3, tx_news_4',
+            'X-Short' => 'short',
+            'X-No-Separator' => str_repeat('a', 30),
+        ]);
+
+        self::assertSame([
+            'X-SFC-Tags' => 'pageId_1, tt_content_2',
+            'X-Short' => 'short',
+            'X-No-Separator' => str_repeat('a', 25),
+        ], $result);
+    }
+
+    public function testLimitHeaderValuesUseDefaultMaxHeaderSize(): void
+    {
+        $configurationService = $this->setExtensionConfiguration();
+
+        $result = $configurationService->limitHeaderValues(['X-Long' => str_repeat('a', 9000)]);
+
+        self::assertSame(8192, \strlen($result['X-Long']));
+    }
+
     /**
      * @return array<string, array{string|null, string}>
      */

@@ -92,6 +92,21 @@ final class FallbackMiddlewareTest extends AbstractMiddlewareTest
         self::assertFalse($response->hasHeader('Content-Encoding'));
     }
 
+    public function testLimitStoredHeaderValues(): void
+    {
+        $this->setExtensionConfiguration(['useFallbackMiddleware' => '1', 'maxHeaderSize' => '25', 'headerSizeBuffer' => '1']);
+        file_put_contents($this->staticFile, 'cached');
+        file_put_contents($this->staticFile . '.config.json', json_encode([
+            'invalidAtTimestamp' => time() + 3600,
+            'headers' => ['X-SFC-Tags' => 'pageId_1, tt_content_2, sys_file_3'],
+        ]));
+
+        $response = $this->getMiddleware()->process($this->getRequest(), $this->getHandler(new HtmlResponse('typo3')));
+
+        self::assertSame('cached', (string) $response->getBody());
+        self::assertSame('pageId_1, tt_content_2', $response->getHeaderLine('X-SFC-Tags'));
+    }
+
     public function testNoCacheHeadersWithoutCacheHeaderConfiguration(): void
     {
         file_put_contents($this->staticFile, 'cached');

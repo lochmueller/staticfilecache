@@ -118,6 +118,42 @@ class ConfigurationService implements SingletonInterface
     }
 
     /**
+     * Limit the header values to the configured maximum header size (maxHeaderSize reduced by headerSizeBuffer).
+     *
+     * Web servers reject responses with too long header lines (e.g. Apache "Premature end of script headers").
+     * Comma separated lists (e.g. X-SFC-Tags) are cut after the last complete item.
+     *
+     * @param array<string, mixed> $headers
+     * @return array<string, string>
+     */
+    public function limitHeaderValues(array $headers): array
+    {
+        $maxHeaderSize = (int) ($this->get('maxHeaderSize') ?? 8192);
+        if ($maxHeaderSize <= 0) {
+            $maxHeaderSize = 8192;
+        }
+        $headerSizeBuffer = (float) ($this->get('headerSizeBuffer') ?? 0);
+        if ($headerSizeBuffer > 0) {
+            $maxHeaderSize = (int) ($maxHeaderSize / $headerSizeBuffer);
+        }
+
+        $result = [];
+        foreach ($headers as $name => $value) {
+            $value = (string) $value;
+            if (\strlen($value) > $maxHeaderSize) {
+                $value = substr($value, 0, $maxHeaderSize);
+                $lastSeparator = strrpos($value, ',');
+                if (false !== $lastSeparator && $lastSeparator > 0) {
+                    $value = rtrim(substr($value, 0, $lastSeparator));
+                }
+            }
+            $result[$name] = $value;
+        }
+
+        return $result;
+    }
+
+    /**
      * Get backend display mode.
      */
     public function getBackendDisplayMode(): string

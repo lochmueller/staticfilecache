@@ -66,6 +66,24 @@ final class PhpGeneratorTest extends AbstractGeneratorTest
         ], $this->assignedVariables);
     }
 
+    public function testGenerateLimitHeaderValues(): void
+    {
+        $this->setExtensionConfiguration([
+            'enableGeneratorPhp' => '1',
+            'validHtaccessHeaders' => 'X-SFC-Tags',
+            'maxHeaderSize' => '25',
+            'headerSizeBuffer' => '1',
+        ]);
+        $_SERVER['REQUEST_URI'] = '/page/';
+        $fileName = $this->createTemporaryDirectory() . 'index.html';
+        $response = $this->getResponse('<html>Php</html>', ['X-SFC-Tags' => ['pageId_1', 'tt_content_2', 'sys_file_3']]);
+
+        $generator = new PhpGenerator($this->getEventDispatcher(), $this->getViewFactory('<?php echo "x";'));
+        $generator->generate($this->getCreateEvent($fileName, $response, 500));
+
+        self::assertContains("'X-SFC-Tags:pageId_1, tt_content_2'", $this->assignedVariables['headers']);
+    }
+
     public function testGenerateUseAccessTimeout(): void
     {
         $this->setExtensionConfiguration(['enableGeneratorPhp' => '1', 'htaccessTimeout' => '60']);

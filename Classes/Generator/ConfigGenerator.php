@@ -19,13 +19,15 @@ class ConfigGenerator extends AbstractGenerator
     {
         $time = (new DateTimeService())->getCurrentTime();
         $request = ($GLOBALS['TYPO3_REQUEST'] ?? null) instanceof ServerRequestInterface ? $GLOBALS['TYPO3_REQUEST'] : null;
+        $configuration = GeneralUtility::makeInstance(ConfigurationService::class);
         $config = [
             'generated' => date('r', $time),
             'generatedTimestamp' => $time,
             'invalidAt' => date('r', $time + $generatorCreateEvent->getLifetime()),
             'invalidAtTimestamp' => $time + $generatorCreateEvent->getLifetime(),
-            'headers' => GeneralUtility::makeInstance(ConfigurationService::class)
-                ->getValidHeaders($generatorCreateEvent->getResponse()->getHeaders(), 'validFallbackHeaders'),
+            'headers' => $configuration->limitHeaderValues(
+                $configuration->getValidHeaders($generatorCreateEvent->getResponse()->getHeaders(), 'validFallbackHeaders'),
+            ),
             // Evaluated by the fallback middleware on every delivery, so it can
             // send the remaining lifetime and decide "auto" per request.
             ...GeneralUtility::makeInstance(CacheHeaderService::class)->getTypoScriptConfiguration($request),

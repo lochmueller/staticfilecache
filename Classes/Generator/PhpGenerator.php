@@ -26,6 +26,7 @@ class PhpGenerator extends HtaccessGenerator
         if ($configuration->isBool('debugHeaders')) {
             $headers['X-SFC-State'] = 'StaticFileCache - via PhpGenerator';
         }
+        $headers = $configuration->limitHeaderValues($headers);
         // Security: every dynamic value is passed as PHP string literal (var_export) to the template,
         // so request data, header values and page content can never break out of the PHP context.
         $headerLines = [];

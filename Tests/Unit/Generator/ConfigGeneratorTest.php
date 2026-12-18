@@ -43,6 +43,19 @@ final class ConfigGeneratorTest extends AbstractGeneratorTest
         ], $config['headers']);
     }
 
+    public function testGenerateLimitHeaderValues(): void
+    {
+        $this->setExtensionConfiguration(['validFallbackHeaders' => 'X-SFC-Tags', 'maxHeaderSize' => '25', 'headerSizeBuffer' => '1']);
+        $fileName = $this->createTemporaryDirectory() . 'index.html';
+        $response = $this->getResponse('<html></html>', ['X-SFC-Tags' => ['pageId_1', 'tt_content_2', 'sys_file_3']]);
+
+        $generator = new ConfigGenerator($this->getEventDispatcher(), $this->getViewFactory());
+        $generator->generate($this->getCreateEvent($fileName, $response, 120));
+
+        $config = json_decode((string) file_get_contents($fileName . '.config.json'), true);
+        self::assertSame('pageId_1, tt_content_2', $config['headers']['X-SFC-Tags']);
+    }
+
     public function testGenerateStoreCacheHeaderConfigurationOfThePage(): void
     {
         $this->setExtensionConfiguration();

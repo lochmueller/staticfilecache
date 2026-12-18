@@ -99,7 +99,8 @@ class FallbackMiddleware implements MiddlewareInterface
         ];
         $config = $this->getCacheConfiguration($possibleStaticFile);
 
-        foreach ($config['headers'] ?? [] as $header => $value) {
+        // Limit again, because config files of older versions (or manipulated configs) might contain too long values
+        foreach ($this->configurationService->limitHeaderValues((array) ($config['headers'] ?? [])) as $header => $value) {
             $headers[$header] = $value;
         }
 

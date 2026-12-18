@@ -62,17 +62,8 @@ class HtaccessGenerator extends AbstractGenerator
      */
     protected function cleanupHeaderValues(array $headers): array
     {
-        $configurationService = $this->getConfigurationService();
-        $maxHeaderSize = (int) ($configurationService->get('maxHeaderSize') ?? 8192);
-        $headerSizeBuffer = (float) ($configurationService->get('headerSizeBuffer') ?? 0);
-
-        if ($headerSizeBuffer > 0) {
-            $maxHeaderSize = (int) ($maxHeaderSize / $headerSizeBuffer);
-        }
         // respect max length
-        foreach ($headers as $key => $value) {
-            $headers[$key] = substr((string) $value, 0, $maxHeaderSize); // 8K Max header for Apache
-        }
+        $headers = $this->getConfigurationService()->limitHeaderValues($headers);
 
         // illegal chars
         $headers = array_map(fn($item) => str_replace('"', '\"', $item), $headers);
