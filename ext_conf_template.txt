@@ -37,6 +37,9 @@ largeIdentifierInCacheTable = 0
 # cat=basic; type=boolean; label=CSP Generation Override: Generate the StaticFileCache even there is one _INT scripts that are related to the nonce replacement. This is possible, because the file is completely static and the header is also stored. If there are other _INT scripts, the page is still not cached.
 cspGenerationOverride = 0
 
+# cat=basic; type=boolean; label=Cache requests with Authorization header: By default, requests with an Authorization header are neither cached nor delivered by the fallback middleware. Enable this option if the web server protects the whole site with HTTP basic auth, e.g. on a staging system. Do not enable it if the response depends on the header (e.g. login via header or API token), because the cached response is delivered to all users.
+cacheAuthorizedRequests = 0
+
 # cat=basic; type=boolean; label=Use reverse URI length in priority: Add "1000-URILENGTH" to the priority so the home page is much more important than deeplinks
 useReverseUriLengthInPriority = 1
 
