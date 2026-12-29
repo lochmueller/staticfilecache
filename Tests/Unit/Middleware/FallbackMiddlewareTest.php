@@ -216,6 +216,20 @@ final class FallbackMiddlewareTest extends AbstractMiddlewareTest
         $this->assertHandledByTypo3($this->getMiddleware($eventDispatcher));
     }
 
+    public function testErrorPageSubRequestSkipsFallback(): void
+    {
+        file_put_contents($this->staticFile, 'cached');
+        file_put_contents($this->staticFile . '.gz', 'gzip');
+        $request = $this->getRequest()
+            ->withHeader('Accept-Encoding', 'gzip')
+            ->withAttribute('originalRequest', $this->getRequest());
+        $response = new HtmlResponse('typo3');
+        $handler = $this->getHandler($response);
+
+        self::assertSame($response, $this->getMiddleware()->process($request, $handler));
+        self::assertNotNull($handler->handledRequest);
+    }
+
     public function testFrontendUserCookieSkipsFallback(): void
     {
         file_put_contents($this->staticFile, 'cached');
