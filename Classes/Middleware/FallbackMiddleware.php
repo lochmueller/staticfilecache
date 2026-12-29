@@ -55,6 +55,10 @@ class FallbackMiddleware implements MiddlewareInterface
             throw new Exception('Could not use fallback, because: ' . implode(', ', $event->getExplanation()), 1236781);
         }
 
+        if (null !== $request->getAttribute('originalRequest')) {
+            throw new Exception('Internal sub-request for an error page', 1733886412);
+        }
+
         $uri = $request->getUri()->withQuery('');
 
         if (isset($_COOKIE[CookieService::FE_COOKIE_NAME]) && 'typo_user_logged_in' === $_COOKIE[CookieService::FE_COOKIE_NAME]) {
